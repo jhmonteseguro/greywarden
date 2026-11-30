@@ -10,6 +10,12 @@ use yii\helpers\Html;
 /** Recent changes to domain records, from the audit log. */
 class RecentActivityPanel extends PanelWidget
 {
+    /**
+     * Records people create and edit. Records written by the scheduled pulls and syncs (cloud assets,
+     * edge findings, Threat Watch) are left out: they would push everything else off the panel.
+     */
+    public const ENTITY_TYPES = ['risk', 'control', 'decision', 'incident', 'action', 'supplier', 'device', 'report', 'blocklist'];
+
     public string $title = 'Recent activity';
     public string $icon = 'activity';
     public string $key = 'activity';
@@ -22,7 +28,7 @@ class RecentActivityPanel extends PanelWidget
     protected function renderBody(): string
     {
         $entries = AuditLog::find()
-            ->where(['entity_type' => ['risk', 'decision', 'incident', 'device', 'blocklist']])
+            ->where(['entity_type' => self::ENTITY_TYPES])
             ->orderBy(['id' => SORT_DESC])
             ->limit((int) (Yii::$app->params['dashboard.activityLimit'] ?? 12))
             ->all();

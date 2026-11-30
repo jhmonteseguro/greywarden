@@ -17,6 +17,8 @@ releases).
 
 ### Fixed
 
+- Dashboard *Recent activity* now lists changes to controls, actions, suppliers and reports as well. It still leaves
+  out what the scheduled pulls write (cloud assets, edge findings, Threat Watch).
 - Scheduler: after a reboot of the host, the first edge pull and Threat Watch read were logged as errors
   (*Connection refused*), because Docker restarts the containers without waiting for the database. The scheduler now
   waits for the database (up to two minutes) before running jobs.
