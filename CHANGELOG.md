@@ -14,6 +14,8 @@ releases).
   unusable. It asks before restoring (`--yes` skips the question), refuses an archive with paths outside
   `storage/attachments`, `storage/branding` and `storage/keys`, keeps a different key already in place as
   `mfa.key.before-restore-<time>`, and `--no-files` restores the database only.
+- README screenshots retaken on the current release, with new ones for My work, Actions, Threat Watch, threat
+  actors, Cloud Inventory, edge findings, the Supplier Register, management reports and sign-in security.
 
 ### Fixed
 

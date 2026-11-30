@@ -160,6 +160,22 @@ volumes, so they survive upgrades, and uploads stay in `./storage` next to the c
 |---|---|---|
 | ![Dashboard](docs/screenshots/01-dashboard.png) | ![Risk register](docs/screenshots/02-risk-register.png) | ![Incident timeline](docs/screenshots/06-incident-timeline.png) |
 
+| My work | Actions | Management report |
+|---|---|---|
+| ![My work](docs/screenshots/32-my-work.png) | ![Actions](docs/screenshots/33-actions.png) | ![Management report](docs/screenshots/43-management-report.png) |
+
+| Threat Watch | Threat Watch story | Threat actors |
+|---|---|---|
+| ![Threat Watch](docs/screenshots/40-threat-watch.png) | ![Threat Watch story](docs/screenshots/41-threat-story.png) | ![Threat actors](docs/screenshots/42-threat-actors.png) |
+
+| Cloud inventory | Cloud asset with findings | Edge findings |
+|---|---|---|
+| ![Cloud inventory](docs/screenshots/34-cloud-inventory.png) | ![Cloud asset](docs/screenshots/35-cloud-asset.png) | ![Edge findings](docs/screenshots/38-edge-findings.png) |
+
+| Supplier register | Supplier | Sign-in security |
+|---|---|---|
+| ![Supplier register](docs/screenshots/36-supplier-register.png) | ![Supplier](docs/screenshots/37-supplier-view.png) | ![Sign-in security](docs/screenshots/44-sign-in-security.png) |
+
 | Control register | Control | ISO 27001 Statement of Applicability |
 |---|---|---|
 | ![Control register](docs/screenshots/27-control-register.png) | ![Control](docs/screenshots/28-control-view.png) | ![ISO 27001 SoA](docs/screenshots/29-iso27001-soa.png) |
@@ -176,7 +192,7 @@ volumes, so they survive upgrades, and uploads stay in `./storage` next to the c
 |---|---|---|
 | ![IP investigation](docs/screenshots/23-intel-report.png) | ![Investigation console](docs/screenshots/24-intel-console.png) | ![Blocklist](docs/screenshots/25-intel-blocklist.png) |
 
-More screenshots, including Cyber Essentials, branding settings and the mobile views, are in
+More screenshots, including Cyber Essentials, edge finding and device pages, settings and the mobile views, are in
 [`docs/screenshots/`](docs/screenshots/). All of them show the demo data (`scripts/up.sh --seed`).
 
 ## Containers
