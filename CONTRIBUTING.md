@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in Greywarden. The project is in **alpha**: bug reports, ideas and pull requests are
+Thanks for your interest in Greywarden. The project is in **beta**: bug reports, ideas and pull requests are
 welcome. For anything bigger than a small fix, please open an issue first so we can agree on the approach. Security
 problems go through [SECURITY.md](SECURITY.md), never a public issue.
 

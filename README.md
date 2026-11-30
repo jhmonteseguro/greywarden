@@ -7,8 +7,9 @@ security news and advisories, threat actors, Cloudflare edge traffic and IP repu
 
 Greywarden is not a SIEM: it does not collect logs or raise detection alerts.
 
-> **Alpha.** Greywarden is used in production by its author, but the schema and features still change between
-> releases. Take a backup before every upgrade (`scripts/deploy.sh` does). See [CHANGELOG.md](CHANGELOG.md),
+> **Beta.** Greywarden is used in production by its author. The features are settled for now and releases focus on
+> fixes, but the schema can still change between releases. Take a backup before every upgrade (`scripts/deploy.sh`
+> does). See [CHANGELOG.md](CHANGELOG.md),
 > [SECURITY.md](SECURITY.md) to report a vulnerability or verify a release, and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Quick start
@@ -142,7 +143,7 @@ development `.env`.
 git clone https://github.com/jhmonteseguro/greywarden.git greywarden-prod && cd greywarden-prod
 cp .env.example .env && chmod 600 .env     # new passwords; YII_DEBUG=0, YII_ENV=prod, COOKIE_SECURE=1 behind HTTPS
 echo 'COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml' >> .env
-scripts/deploy.sh v0.11.0-alpha             # verifies the tag signature, builds, starts and migrates
+scripts/deploy.sh v0.22.0-beta              # verifies the tag signature, builds, starts and migrates
 ```
 
 **Upgrade**: `scripts/deploy.sh <tag>` (or `make deploy REF=<tag>`). It refuses a tag without a valid PGP signature

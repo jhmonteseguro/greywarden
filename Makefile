@@ -152,7 +152,7 @@ leak-check: ## Check the index (or a commit: make leak-check REV=v0.1.0-alpha) f
 db-shell: ## Open a MariaDB client shell
 	$(DC) exec db sh -c 'mariadb -u"$$MARIADB_USER" -p"$$MARIADB_PASSWORD" "$$MARIADB_DATABASE"'
 
-deploy: ## PRODUCTION checkout only: deploy a signed release tag (make deploy REF=v0.2.0-alpha)
+deploy: ## PRODUCTION checkout only: deploy a signed release tag (make deploy REF=v0.22.0-beta)
 	./scripts/deploy.sh $(REF)
 
 backup: ## Dump the database + files to the backup directory (Admin > Settings > Backups, default backups/; BACKUP_DIR= overrides)

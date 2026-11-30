@@ -4,7 +4,7 @@
 # docker-compose.prod.yml): verify the tag's PGP signature, back up, check the
 # tag out, rebuild the images, restart and migrate.
 #
-#   scripts/deploy.sh v0.2.0-alpha                    a signed release tag (normal use)
+#   scripts/deploy.sh v0.22.0-beta                    a signed release tag (normal use)
 #   scripts/deploy.sh --allow-unsigned <tag|commit>   anything else (not for releases)
 #
 # The backup taken first (scripts/backup.sh) is the way back if a migration ran.
