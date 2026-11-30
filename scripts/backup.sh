@@ -63,7 +63,7 @@ mv "$TMP" "$FILE"
 echo "Backup written: $FILE ($(du -h "$FILE" | cut -f1))"
 
 # Uploaded files the database rows point to, and the key that encrypts sign-in secrets
-# (restore by extracting into the project root)
+# (make restore puts them back with the dump of the same time)
 DIRS=()
 for dir in storage/attachments storage/branding storage/keys; do
     if [ -d "$dir" ] && [ -n "$(ls -A "$dir")" ]; then DIRS+=("$dir"); fi

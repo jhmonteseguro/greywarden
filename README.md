@@ -223,7 +223,7 @@ Composer, Gii or the runtime create are owned by you. Uploaded files are stored 
 | `make hooks` / `make leak-check [REV=<tag>]` | install the git hooks in `.githooks` / check the index (or a commit) for private files, terms and `.env` secrets (see [Leak check and git hooks](#leak-check-and-git-hooks)) |
 | `make deploy REF=<tag>` | production checkout only: deploy a signed release tag (see [Production](#production)) |
 | `make db-shell` | MariaDB client |
-| `make backup` / `make restore FILE=...` | database dump / restore (see below) |
+| `make backup` / `make restore FILE=...` | database and files backup / restore (see below) |
 
 ## Configuration (`.env`)
 
@@ -895,8 +895,7 @@ Gii (`/gii`, dev only) can scaffold models. The CrudController and views pattern
 ```bash
 scripts/backup.sh                             # -> backups/greywarden-YYYYMMDD-HHMMSS.sql.gz (same as make backup)
                                               #    + backups/attachments-YYYYMMDD-HHMMSS.tar.gz (attachments, logo, sign-in secrets key)
-make restore FILE=backups/greywarden-20261009-120000.sql.gz
-tar -xzf backups/attachments-20261009-120000.tar.gz   # restore uploaded files (run from the project root)
+make restore FILE=backups/greywarden-20261009-120000.sql.gz   # the database, and the files from the same backup
 ```
 
 Backups go to `backups/` in the checkout unless *Admin › Settings › Backups* names another directory: an absolute path
@@ -904,10 +903,13 @@ Backups go to `backups/` in the checkout unless *Admin › Settings › Backups*
 relative to the checkout. It is a path on the host, created if missing. `BACKUP_DIR` set when the script runs takes
 precedence (`BACKUP_DIR="/mnt/usb/gw backups" make backup`), and `scripts/deploy.sh` uses the same directory. The script
 prints the full path of each file and the restore command; quote paths with spaces:
-`make restore FILE="/mnt/nas/Greywarden backups/greywarden-20261009-120000.sql.gz"` and
-`tar -xzf "/mnt/nas/Greywarden backups/attachments-20261009-120000.tar.gz"`.
+`make restore FILE="/mnt/nas/Greywarden backups/greywarden-20261009-120000.sql.gz"`.
 
-Restore the database and files from the same timestamp so rows and files match.
+`make restore` (`scripts/restore.sh`) asks first, then restores the dump and the `attachments-…tar.gz` with the same
+timestamp next to it, so rows, files and the sign-in secrets key match (without that key, authenticator app codes no
+longer work). Files not in the backup are left alone, and a different `storage/keys/mfa.key` already in place is kept
+as `mfa.key.before-restore-<time>`. `scripts/restore.sh --no-files <dump>` restores the database only, and `--yes`
+skips the question.
 
 Backups are consistent dumps (`--single-transaction`) taken through the `db` container. `scripts/backup.sh` starts
 the `db` container first if it isn't running (and leaves it running). Dump files are created owner-only (`0600`)

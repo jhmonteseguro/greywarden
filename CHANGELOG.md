@@ -6,6 +6,15 @@ releases).
 
 ## [Unreleased]
 
+### Changed
+
+- `make restore` (now `scripts/restore.sh`) also restores the files from the same backup: attachments, the logo and
+  the sign-in secrets key (`attachments-<time>.tar.gz` next to the dump). Before, only the database came back and
+  the files needed a separate `tar -xzf`; a database restored without its key leaves authenticator app codes
+  unusable. It asks before restoring (`--yes` skips the question), refuses an archive with paths outside
+  `storage/attachments`, `storage/branding` and `storage/keys`, keeps a different key already in place as
+  `mfa.key.before-restore-<time>`, and `--no-files` restores the database only.
+
 ### Fixed
 
 - Tests: the passkey tests failed now and then (*Invalid Y-coordinate*). OpenSSL drops a key coordinate's leading

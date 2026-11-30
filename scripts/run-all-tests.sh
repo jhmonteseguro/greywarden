@@ -80,6 +80,7 @@ run_step "Leak check tests (scripts/leak-check.sh, .githooks)" ./scripts/tests/l
 run_step "Leak check of the files in the index" ./scripts/leak-check.sh
 run_step "AWS inventory script tests (scripts/aws-inventory.sh, fake AWS CLI)" ./scripts/tests/aws-inventory-test.sh
 run_step "Backup script tests (scripts/backup.sh, fake docker)" ./scripts/tests/backup-test.sh
+run_step "Restore script tests (scripts/restore.sh, fake docker)" ./scripts/tests/restore-test.sh
 
 # ---------------------------------------------------------------- Compose config (host only)
 scheduler_stop_signal() {

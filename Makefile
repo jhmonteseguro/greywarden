@@ -158,8 +158,6 @@ deploy: ## PRODUCTION checkout only: deploy a signed release tag (make deploy RE
 backup: ## Dump the database + files to the backup directory (Admin > Settings > Backups, default backups/; BACKUP_DIR= overrides)
 	./scripts/backup.sh
 
-restore: ## Restore a dump: make restore FILE="backups/greywarden-....sql.gz" (quote paths with spaces)
-	@test -n "$(FILE)" || (echo "Usage: make restore FILE=backups/xxx.sql.gz" && exit 1)
-	@gunzip -c "$(FILE)" | $(DB_ROOT) 'mariadb -uroot -p"$$MARIADB_ROOT_PASSWORD" "$$MARIADB_DATABASE"'
-	@$(PHP_T) sh -c 'rm -rf runtime/cache/*'
-	@echo "Restored $(FILE) into $(DB_NAME)."
+restore: ## Restore a backup (database + files from the same time): make restore FILE="backups/greywarden-....sql.gz" (quote paths with spaces)
+	@test -n "$(FILE)" || (echo "Usage: make restore FILE=backups/greywarden-YYYYMMDD-HHMMSS.sql.gz" && exit 1)
+	@./scripts/restore.sh "$(FILE)"
