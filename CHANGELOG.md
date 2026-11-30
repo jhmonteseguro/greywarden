@@ -17,6 +17,9 @@ releases).
 
 ### Fixed
 
+- Threat Watch: the line under each story showed empty separators on wide screens (*3 sources · · CVE-…*,
+  *BleepingComputer ·*).
+- My work: the count at the top said *overdue* but included open incidents assigned to you; it now says *urgent*.
 - Dashboard *Recent activity* now lists changes to controls, actions, suppliers and reports as well. It still leaves
   out what the scheduled pulls write (cloud assets, edge findings, Threat Watch).
 - Scheduler: after a reboot of the host, the first edge pull and Threat Watch read were logged as errors

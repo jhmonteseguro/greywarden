@@ -4,7 +4,7 @@
  * @var yii\web\View $this
  * @var array $groups components/MyWork::groups()
  * @var int $later open actions due later or with no date
- * @var int $urgent overdue items
+ * @var int $urgent urgent items: overdue, or open incidents assigned to the user
  */
 
 use app\components\Rbac;
@@ -14,7 +14,7 @@ use yii\helpers\Html;
 $this->title = 'My work';
 $this->params['breadcrumbs'][] = $this->title;
 $this->params['subtitle'] = $groups
-    ? Html::encode(sprintf('%d overdue · %d in all', $urgent, array_sum(array_column($groups, 'count'))))
+    ? Html::encode(sprintf('%d urgent · %d in all', $urgent, array_sum(array_column($groups, 'count'))))
     : '';
 $this->params['actions'] = Rbac::canManage() ? Html::a('<i class="bi bi-plus-lg"></i> New action', ['/action/action/create'], ['class' => 'btn btn-primary gw-btn gw-btn--create']) : '';
 ?>

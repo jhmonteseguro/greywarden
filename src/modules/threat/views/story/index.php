@@ -142,16 +142,17 @@ $kpi = static fn(string $tone, string $filter, string $label, string $icon, int 
                 }
                 $cves = array_map(static fn($c) => $c->cve_id, array_slice($story->getSortedCves(), 0, 3));
                 $extra = count($story->cves) - count($cves);
-                $meta = array_filter([
+                $meta = implode(' · ', array_map([Html::class, 'encode'], array_filter([
                     $story->source_count > 1 ? sprintf('%d sources', $story->source_count) : ($story->articles[0]->source->name ?? null),
-                    // The Latest column is hidden on phones
-                    '<span class="gw-threat-when-inline">' . Html::encode($fmt->asRelativeTime($story->last_seen_at)) . '</span>',
                     $cves ? implode(', ', $cves) . ($extra > 0 ? " +$extra" : '') : null,
-                ]);
+                ])));
+                // The Latest column is hidden on phones, so the time is repeated here; its separator is inside
+                // the span, so wider screens (where the span is hidden) do not show a stray one
+                $meta .= '<span class="gw-threat-when-inline">' . ($meta !== '' ? ' · ' : '') . Html::encode($fmt->asRelativeTime($story->last_seen_at)) . '</span>';
                 return '<div class="gw-threat-row">' . Html::a(Html::encode($story->title), $m->getViewUrl(), ['class' => 'gw-threat-row__title'])
                     . ($flags ? ' <span class="gw-threat-flags">' . implode(' ', $flags) . '</span>' : '')
                     . ($story->summary ? '<div class="gw-threat-row__summary">' . Html::encode(StringHelper::truncate($story->summary, 170)) . '</div>' : '')
-                    . '<div class="gw-muted gw-intel-when">' . implode(' · ', array_map(static fn(string $part) => str_starts_with($part, '<span') ? $part : Html::encode($part), $meta)) . '</div></div>';
+                    . '<div class="gw-muted gw-intel-when">' . $meta . '</div></div>';
             },
         ],
         [

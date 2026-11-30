@@ -60,6 +60,10 @@ class ThreatFlowsTest extends FunctionalTestCase
         $this->assertNotSee('CVE-2026-90005 Example', 'background advisories too');
         $this->assertNotSee('Dismiss low priority');
         $this->assertNotSee('id="threat-bulk"');
+        // Source and CVEs, with the phone-only time last: no empty or trailing separators on wide screens
+        $this->assertSee('3 sources · CVE-2026-90001<span class="gw-threat-when-inline"> · ');
+        $this->assertSee('BleepingComputer<span class="gw-threat-when-inline"> · ');
+        $this->assertNotSee(' · <span class="gw-threat-when-inline">');
 
         foreach (['urgent', 'exploited', 'matched', 'relevant', 'dismissed', 'all', 'background'] as $filter) {
             $this->get('/threat?filter=' . $filter);

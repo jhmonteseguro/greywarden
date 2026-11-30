@@ -164,6 +164,9 @@ class ActionFlowsTest extends FunctionalTestCase
         $this->assertSee('My work');
         $this->assertSee('Move backups to an immutable vault');
         $this->assertSee('Actions due in the next 14 days');
+        // Open incidents count as urgent, not as overdue
+        $this->assertMatchesRegularExpression('/\d+ urgent · \d+ in all/', $this->body);
+        $this->assertNotSee(' overdue · ');
         $this->assertNotSee('Turn on MFA for the four remaining admin accounts', "jpatel's action");
 
         $this->loginAs('viewer');
