@@ -17,6 +17,9 @@ releases).
 
 ### Fixed
 
+- Scheduler: after a reboot of the host, the first edge pull and Threat Watch read were logged as errors
+  (*Connection refused*), because Docker restarts the containers without waiting for the database. The scheduler now
+  waits for the database (up to two minutes) before running jobs.
 - My work: *Control tests overdue*, *Control tests due soon* and *Planned controls past their target date* linked
   to every control you own; they now open the Control Register filtered to the same controls.
 - Tests: the passkey tests failed now and then (*Invalid Y-coordinate*). OpenSSL drops a key coordinate's leading

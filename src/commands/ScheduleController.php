@@ -14,6 +14,8 @@ use RuntimeException;
 use Yii;
 use yii\console\Controller;
 use yii\console\ExitCode;
+use yii\db\Connection;
+use yii\db\Exception as DbException;
 
 /**
  * Greywarden's scheduled jobs, run by the `scheduler` container (docker-compose.yml),
@@ -43,6 +45,13 @@ class ScheduleController extends Controller
     /** @var array<string, int> job => when it last started (unix time) */
     private array $lastRun = [];
 
+    /** @var callable(int): mixed waits between database checks at start-up (tests replace it) */
+    public $sleep = 'sleep';
+
+    /** Seconds between database checks at start-up, and how many checks before giving up */
+    public const DB_WAIT_STEP = 5;
+    public const DB_WAIT_TRIES = 24;
+
     public function options($actionID): array
     {
         return array_merge(parent::options($actionID), $actionID === 'run' ? ['once'] : []);
@@ -68,6 +77,7 @@ class ScheduleController extends Controller
 
     public function actionRun(): int
     {
+        $this->waitForDatabase(Yii::$app->db);
         $this->log('Scheduler started. ' . $this->summary());
         while (true) {
             $this->tick(time());
@@ -83,6 +93,35 @@ class ScheduleController extends Controller
     {
         $this->stdout($this->summary() . "\n");
         return ExitCode::OK;
+    }
+
+    /**
+     * Waits until the database accepts connections. After a host reboot Docker starts every
+     * container at once, without waiting for MariaDB to be healthy (depends_on only applies to
+     * `docker compose up`), so the first jobs would otherwise fail with "Connection refused".
+     * Gives up after DB_WAIT_TRIES checks and carries on: the jobs then log their own errors.
+     */
+    public function waitForDatabase(Connection $db): bool
+    {
+        for ($try = 1; ; $try++) {
+            try {
+                $db->open();
+                if ($try > 1) {
+                    $this->log('The database is ready.');
+                }
+                return true;
+            } catch (DbException $e) {
+                $db->close();
+                if ($try === 1) {
+                    $this->log('Waiting for the database: ' . $e->getMessage());
+                }
+                if ($try >= self::DB_WAIT_TRIES) {
+                    $this->log(sprintf('The database did not answer after %d seconds; starting anyway.', self::DB_WAIT_STEP * self::DB_WAIT_TRIES));
+                    return false;
+                }
+                ($this->sleep)(self::DB_WAIT_STEP);
+            }
+        }
     }
 
     /**

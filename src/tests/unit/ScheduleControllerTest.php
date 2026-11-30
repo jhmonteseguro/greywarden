@@ -17,6 +17,7 @@ use tests\support\FakeCloudflare;
 use tests\support\OutputCapture;
 use Yii;
 use yii\console\ExitCode;
+use yii\db\Connection;
 use yii\mutex\FileMutex;
 
 /**
@@ -186,6 +187,52 @@ class ScheduleControllerTest extends DbTestCase
         [, $out] = $this->tick($c, $now + 60 * 60);
         $this->assertStringContainsString('example.com: DNSSEC not read: Cloudflare: Internal (1000)', $out);
         $this->assertSame(['mail.example.com (A)', 'www.example.com (CNAME)'], CloudAsset::findOne($zone->id)->getProperties()['dns_only']);
+    }
+
+    public function testWaitsForTheDatabaseAtStartUp(): void
+    {
+        $c = $this->controller();
+        $slept = [];
+        $c->sleep = static function (int $seconds) use (&$slept): void {
+            $slept[] = $seconds;
+        };
+        $real = Yii::$app->db;
+
+        // Ready at once: no wait, nothing logged
+        $db = new Connection(['dsn' => $real->dsn, 'username' => $real->username, 'password' => $real->password]);
+        OutputCapture::start();
+        $this->assertTrue($c->waitForDatabase($db));
+        $this->assertSame('', OutputCapture::stop());
+        $this->assertSame([], $slept);
+        $db->close();
+
+        // Refused twice (MariaDB still starting after a reboot), then up
+        $db = new Connection(['dsn' => 'mysql:host=127.0.0.1;port=1;dbname=x', 'username' => $real->username, 'password' => $real->password]);
+        $c->sleep = static function (int $seconds) use (&$slept, $db, $real): void {
+            $slept[] = $seconds;
+            if (count($slept) === 2) {
+                $db->dsn = $real->dsn;
+            }
+        };
+        OutputCapture::start();
+        $this->assertTrue($c->waitForDatabase($db));
+        $out = OutputCapture::stop();
+        $this->assertSame([ScheduleController::DB_WAIT_STEP, ScheduleController::DB_WAIT_STEP], $slept);
+        $this->assertSame(1, substr_count($out, 'Waiting for the database'), 'one line, not one per try');
+        $this->assertStringContainsString('The database is ready.', $out);
+        $db->close();
+
+        // Never up: gives up and starts anyway
+        $slept = [];
+        $db = new Connection(['dsn' => 'mysql:host=127.0.0.1;port=1;dbname=x', 'username' => 'x', 'password' => 'x']);
+        $c->sleep = static function (int $seconds) use (&$slept): void {
+            $slept[] = $seconds;
+        };
+        OutputCapture::start();
+        $this->assertFalse($c->waitForDatabase($db));
+        $out = OutputCapture::stop();
+        $this->assertCount(ScheduleController::DB_WAIT_TRIES - 1, $slept);
+        $this->assertStringContainsString('did not answer after 120 seconds; starting anyway.', $out);
     }
 
     public function testFailuresAreLoggedAndTheLoopCarriesOn(): void
