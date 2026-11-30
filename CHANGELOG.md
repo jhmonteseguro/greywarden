@@ -17,6 +17,8 @@ releases).
 
 ### Fixed
 
+- My work: *Control tests overdue*, *Control tests due soon* and *Planned controls past their target date* linked
+  to every control you own; they now open the Control Register filtered to the same controls.
 - Tests: the passkey tests failed now and then (*Invalid Y-coordinate*). OpenSSL drops a key coordinate's leading
   zero bytes, about one key in 128, and the test authenticator sent it short; it now pads to 32 bytes as real
   authenticators do. Passkey sign-in itself was not affected.

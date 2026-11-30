@@ -14,8 +14,7 @@ use yii\db\ActiveQuery;
 
 /**
  * What a user has to do: their actions, and the reviews, tests and deadlines of the records they
- * own (risks, controls, suppliers) or are assigned (incidents). Shown on the My work page and
- * sent in the weekly digest.
+ * own (risks, controls, suppliers) or are assigned (incidents). Shown on the My work page.
  */
 final class MyWork
 {
@@ -71,19 +70,19 @@ final class MyWork
             [
                 'key' => 'control-tests', 'label' => 'Control tests overdue', 'icon' => 'clipboard-x', 'urgent' => true,
                 'query' => Control::find()->active()->testOverdue($today)->andWhere(['control.owner_id' => $id])->orderBy(['next_test_due' => SORT_ASC]),
-                'url' => ['/control/control/index', 'filter' => 'mine'],
+                'url' => ['/control/control/index', 'filter' => 'test-overdue', 'owner_id' => $id],
                 'meta' => static fn(Control $c) => $due($c->next_test_due, 'Test was due'),
             ],
             [
                 'key' => 'control-tests-soon', 'label' => 'Control tests due soon', 'icon' => 'clipboard-check', 'urgent' => false,
                 'query' => Control::find()->active()->testDueSoon($today)->andWhere(['control.owner_id' => $id])->orderBy(['next_test_due' => SORT_ASC]),
-                'url' => ['/control/control/index', 'filter' => 'mine'],
+                'url' => ['/control/control/index', 'filter' => 'test-due-soon', 'owner_id' => $id],
                 'meta' => static fn(Control $c) => $due($c->next_test_due, 'Test due'),
             ],
             [
                 'key' => 'control-targets', 'label' => 'Planned controls past their target date', 'icon' => 'hourglass-bottom', 'urgent' => true,
                 'query' => Control::find()->active()->targetOverdue($today)->andWhere(['control.owner_id' => $id])->orderBy(['target_date' => SORT_ASC]),
-                'url' => ['/control/control/index', 'filter' => 'mine'],
+                'url' => ['/control/control/index', 'filter' => 'target-overdue', 'owner_id' => $id],
                 'meta' => static fn(Control $c) => $due($c->target_date, 'Target was'),
             ],
             [
@@ -108,7 +107,7 @@ final class MyWork
         return $groups;
     }
 
-    /** Overdue items only (the sidebar badge and the digest subject) */
+    /** Overdue items only (the sidebar badge) */
     public static function urgentCount(array $groups): int
     {
         return array_sum(array_map(static fn(array $g) => $g['urgent'] ? $g['count'] : 0, $groups));

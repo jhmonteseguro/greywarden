@@ -8,6 +8,8 @@ use app\components\Rbac;
 use app\models\Lookup;
 use app\models\User;
 use app\modules\action\models\Action;
+use app\modules\control\models\Control;
+use app\modules\control\models\ControlSearch;
 use app\modules\incident\models\Incident;
 use app\modules\risk\models\Risk;
 use tests\DbTestCase;
@@ -164,5 +166,34 @@ class ActionTest extends DbTestCase
         Risk::updateAll(['next_review_date' => date('Y-m-d', strtotime('-1 day'))], ['id' => $risk->id]);
         $this->assertContains('risk-review', array_column(MyWork::groups($me, $today), 'key'));
         $this->assertSame([], MyWork::groups($this->user(), $today), 'nothing for someone else');
+    }
+
+    /** Each control group links to a list showing the same controls, not every control the user owns */
+    public function testMyWorkControlLinksShowTheGroup(): void
+    {
+        $me = $this->user();
+        $today = date('Y-m-d');
+        $make = function (string $title, array $attributes) use ($me): Control {
+            $control = new Control($attributes + ['title' => $title, 'control_type' => 'preventive', 'nature' => 'technical', 'owner_id' => $me->id]);
+            $this->assertTrue($control->save(), json_encode($control->errors));
+            return $control;
+        };
+        $implemented = ['status' => Control::STATUS_IMPLEMENTED];
+        $overdue = $make('Test overdue', $implemented);
+        $soon = $make('Test soon', $implemented);
+        $target = $make('Past target', ['status' => Control::STATUS_PLANNED, 'target_date' => date('Y-m-d', strtotime('-2 days'))]);
+        $make('Fine', $implemented);
+        Control::updateAll(['next_test_due' => date('Y-m-d', strtotime('-5 days'))], ['id' => $overdue->id]);
+        Control::updateAll(['next_test_due' => date('Y-m-d', strtotime('+3 days'))], ['id' => $soon->id]);
+
+        $groups = array_column(MyWork::groups($me, $today), null, 'key');
+        foreach (['control-tests' => $overdue, 'control-tests-soon' => $soon, 'control-targets' => $target] as $key => $control) {
+            $this->assertArrayHasKey($key, $groups);
+            $params = $groups[$key]['url'];
+            $this->assertSame('/control/control/index', array_shift($params));
+            $listed = array_map(static fn(Control $c) => $c->id, (new ControlSearch())->search($params)->getModels());
+            $this->assertSame([$control->id], $listed, "$key links to its own controls");
+            $this->assertSame([$control->id], array_map(static fn(Control $c) => $c->id, $groups[$key]['items']));
+        }
     }
 }
