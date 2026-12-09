@@ -110,6 +110,10 @@ class ReportFlowsTest extends FunctionalTestCase
         $this->assertOk();
         $this->assertSee('Last month:');
         $this->assertSee('Custom dates (below)');
+        // The browser asks for the dates only with custom dates: a preset fills them on the server
+        $this->assertSee(<<<'JS'
+            if ((function(){var p=$('input[name="Report[preset]"]:checked').val();return !p||p==='custom';})(attribute, value))
+            JS);
 
         $today = date('Y-m-d');
         $cases = [

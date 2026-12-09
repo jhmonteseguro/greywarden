@@ -6,6 +6,11 @@ releases).
 
 ## [Unreleased]
 
+### Fixed
+
+- Management reports: creating a report for a preset period such as *Last quarter* stopped in the browser with
+  *From cannot be blank*. The custom dates are now only asked for with *Custom dates (below)*.
+
 ## [0.22.0-beta] - 2026-11-30
 
 The first beta: the features are settled for now and releases focus on fixes. No migrations.

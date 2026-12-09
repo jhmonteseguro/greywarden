@@ -120,7 +120,9 @@ class Report extends DomainRecord
         return [
             [['title', 'management_summary', 'preset'], 'trim'],
             ['preset', 'in', 'range' => array_merge(array_keys(ReportPeriod::presets()), [ReportPeriod::CUSTOM]), 'on' => self::SCENARIO_CREATE],
-            [['period_type', 'period_start', 'period_end'], 'required', 'on' => self::SCENARIO_CREATE],
+            // A preset fills the dates in beforeValidate(), so in the browser they are required only with custom dates
+            [['period_type', 'period_start', 'period_end'], 'required', 'on' => self::SCENARIO_CREATE,
+                'whenClient' => 'function(){var p=$(\'input[name="' . $this->formName() . '[preset]"]:checked\').val();return !p||p===\'' . ReportPeriod::CUSTOM . '\';}'],
             ['period_type', 'in', 'range' => array_keys(ReportPeriod::typeOptions())],
             [['period_start', 'period_end'], 'date', 'format' => 'php:Y-m-d'],
             ['period_end', 'compare', 'compareAttribute' => 'period_start', 'operator' => '>=', 'type' => 'string',
