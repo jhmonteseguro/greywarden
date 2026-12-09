@@ -92,6 +92,12 @@ scheduler_stop_signal() {
     done
 }
 run_step "Compose config (scheduler stops with SIGTERM)" scheduler_stop_signal
+nginx_upstream() {
+    # Throwaway containers from the stack's own php and nginx images
+    scripts/tests/nginx-upstream-test.sh "$(docker inspect -f '{{.Config.Image}}' "$($DC ps -q php)")" \
+        "$(COMPOSE_FILE=docker-compose.yml $DC config --images | grep '^nginx' | head -1)"
+}
+run_step "nginx follows a recreated php container (docker/nginx/default.conf)" nginx_upstream
 
 # ---------------------------------------------------------------- PHPUnit
 echo

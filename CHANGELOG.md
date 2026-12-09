@@ -6,6 +6,12 @@ releases).
 
 ## [Unreleased]
 
+### Fixed
+
+- A release that changes only PHP code left every page answering *502 Bad Gateway* after `scripts/deploy.sh`: the
+  php container came back on a new address and nginx, which was not restarted, kept the old one. nginx now looks
+  php up as it goes. Seen deploying 0.22.1-beta; if it happens on an older release, `docker compose restart nginx`.
+
 ## [0.22.1-beta] - 2026-12-09
 
 ### Fixed
