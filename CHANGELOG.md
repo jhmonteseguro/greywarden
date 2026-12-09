@@ -6,6 +6,8 @@ releases).
 
 ## [Unreleased]
 
+## [0.22.1-beta] - 2026-12-09
+
 ### Fixed
 
 - Management reports: creating a report for a preset period such as *Last quarter* stopped in the browser with
@@ -566,7 +568,8 @@ First public release.
 - Repository safeguards: git hooks with a leak check and signed-push rules, and CI with all test suites, a secret
   scan and a production image build.
 
-[Unreleased]: https://github.com/jhmonteseguro/greywarden/compare/v0.22.0-beta...HEAD
+[Unreleased]: https://github.com/jhmonteseguro/greywarden/compare/v0.22.1-beta...HEAD
+[0.22.1-beta]: https://github.com/jhmonteseguro/greywarden/compare/v0.22.0-beta...v0.22.1-beta
 [0.22.0-beta]: https://github.com/jhmonteseguro/greywarden/compare/v0.21.0-alpha...v0.22.0-beta
 [0.21.0-alpha]: https://github.com/jhmonteseguro/greywarden/compare/v0.20.0-alpha...v0.21.0-alpha
 [0.20.0-alpha]: https://github.com/jhmonteseguro/greywarden/compare/v0.19.0-alpha...v0.20.0-alpha
